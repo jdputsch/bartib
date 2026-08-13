@@ -20,6 +20,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Update of libc:musl to support longarch64 (thanks to [@zhaixiaojuan](https://github.com/zhaixiaojuan))
 - Improved general `--help` output (thanks to [@RossBarnie](https://github.com/RossBarnie))
 
+## [1.2.0] - 2026-08-13
+
+### Added
+
+- `sanity` command now shows the conflicting prior activity alongside the offending one when an overlap is detected, making it easy to identify which activities overlap
+- Pre-commit hooks via `prek`: `cargo fmt`, `cargo clippy --workspace --all-targets`, and general file hygiene checks (trailing whitespace, end-of-file, YAML/TOML validation)
+- "About the Fork" section in README documenting the motivation for this fork
+
+### Changed
+
+- Default branch renamed from `master` to `main`; branch protection enabled requiring PRs for all changes to `main`
+- CI test workflow updated: triggers on PRs and post-merge pushes to `main`, replaced deprecated `actions-rs/toolchain` with `dtolnay/rust-toolchain`, fixed broken stable/beta/nightly toolchain matrix, bumped all actions to v4, aligned clippy scope with pre-commit hook (`--workspace --all-targets`)
+- Release workflow updated: releases only trigger from tags on `main`, targets reduced to `aarch64-apple-darwin`, `x86_64-unknown-linux-gnu`, and `x86_64-pc-windows-msvc` (removed Intel macOS)
+
 ## [1.1.0] - 2024-02-29
 
 ### Added
@@ -58,7 +72,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - All the basic features: Tracking activities, reporting, listing etc.
 
-[unreleased]: https://github.com/nikolassv/bartib/compare/v1.1.0...HEAD
+[unreleased]: https://github.com/nikolassv/bartib/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/nikolassv/bartib/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/nikolassv/bartib/compare/v1.0.1...v1.1.0
 [1.0.1]: https://github.com/nikolassv/bartib/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/nikolassv/bartib/releases/tag/v1.0.0

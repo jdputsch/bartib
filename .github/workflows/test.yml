@@ -1,10 +1,10 @@
 name: Test
 
 on:
-  push:
-    branches: [ master ]
   pull_request:
-    branches: [ master ]
+  push:
+    branches:
+      - main
 
 env:
   CARGO_TERM_COLOR: always
@@ -13,27 +13,31 @@ jobs:
   format:
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@v3
-    - name: Format
-      run: cargo fmt --all --check
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt
+      - name: Format
+        run: cargo fmt --all --check
 
   lint:
     runs-on: ubuntu-latest
     needs: format
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
       - name: Cache Rust dependencies
-        uses: actions/cache@v3
+        uses: actions/cache@v4
         with:
           path: |
             ~/.cargo
             target
           key: ${{ runner.os }}-build-${{ hashFiles('**/Cargo.lock') }}
           restore-keys: ${{ runner.os }}-build-
-      - name: Install Clippy
-        run: rustup component add clippy
       - name: Run Clippy
-        run: cargo clippy -- -D warnings
+        run: cargo clippy --workspace --all-targets -- -D warnings
 
   build:
     runs-on: ubuntu-latest
@@ -42,9 +46,12 @@ jobs:
       matrix:
         toolchain: [stable, beta, nightly]
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: ${{ matrix.toolchain }}
       - name: Cache Rust dependencies
-        uses: actions/cache@v3
+        uses: actions/cache@v4
         with:
           path: |
             ~/.cargo
@@ -53,13 +60,8 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-${{ matrix.toolchain }}-build-
             ${{ runner.os }}-build-
-      - name: Set up Rust toolchain
-        run: rustup toolchain install ${{ matrix.toolchain }}
-      - uses: actions-rs/toolchain@v1
-        with:
-          toolchain: stable
       - name: Build
-        run: cargo +${{ matrix.toolchain }} build --verbose
+        run: cargo build --verbose
 
   test:
     runs-on: ubuntu-latest
@@ -68,9 +70,12 @@ jobs:
       matrix:
         toolchain: [stable, beta, nightly]
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: ${{ matrix.toolchain }}
       - name: Cache Rust dependencies
-        uses: actions/cache@v3
+        uses: actions/cache@v4
         with:
           path: |
             ~/.cargo
@@ -79,10 +84,5 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-${{ matrix.toolchain }}-build-
             ${{ runner.os }}-build-
-      - uses: actions-rs/toolchain@v1
-        with:
-          toolchain: stable
-      - name: Set up Rust toolchain
-        run: rustup toolchain install ${{ matrix.toolchain }}
       - name: Run tests
-        run: cargo +${{ matrix.toolchain }} test --verbose
+        run: cargo test --verbose
