@@ -14,6 +14,7 @@ Bartib is an easy to use time tracking tool for the command line. It saves a log
 
 - [Bartib](#bartib)
   - [Contents](#contents)
+  - [About the Fork](#about-the-fork)
   - [Tutorial](#tutorial)
   - [How To ...](#how-to-)
     - [How to install Bartib](#how-to-install-bartib)
@@ -34,6 +35,10 @@ Bartib is an easy to use time tracking tool for the command line. It saves a log
     - [Reporting and listing activities](#reporting-and-listing-activities)
     - [Edit activities](#edit-activities)
     - [Doing other stuff](#doing-other-stuff)
+
+## About the Fork
+
+I (@jputsch) discovered this project quite some time ago, and have been using it productively. However, there are some enhancements and changes to behavior needed to cover my use cases. As it stated by the author of Bartib, this tool was never meant to be feature rich and the project is finished. That's why I created this fork: to improve output, adjust reporting, and fit my use case(s) better.
 
 ## Tutorial
 
@@ -63,7 +68,7 @@ Almost 10 minutes later she is back at her desk and continues work:
 ```console
 alice@work: ~ $ bartib continue
 Started activity: "Urgent Task X" (Important Project) at 2021-10-29 08:51
-``` 
+```
 
 At 10:13 another email arrives: _Urgent Task X_ has to wait! Now _More Urgent Task Y_ from _Just Another Project B_ has to be carried out immediately.
 
@@ -82,13 +87,13 @@ It is a productive morning. After _More Urgent Task Y_ Alice works on other proj
 ```console
 alice@work: ~ $ bartib list --today
 
-Started Stopped Description        Project                Duration 
-08:00   08:43   Urgent Task X      Important Project         43m      
-08:51   10:13   Urgent Task X      Important Project      1h 22m      
-10:13   10:35   More Urgent Task Y Just Another Project B    22m      
-10:35   10:53   Urgent Task X      Important Project         18m      
-10:53   11:45   Simple Task Z      Less Important Project    52m       
-11:45   12:34   Boring Task XY     Internal Project C        49m    
+Started Stopped Description        Project                Duration
+08:00   08:43   Urgent Task X      Important Project         43m
+08:51   10:13   Urgent Task X      Important Project      1h 22m
+10:13   10:35   More Urgent Task Y Just Another Project B    22m
+10:35   10:53   Urgent Task X      Important Project         18m
+10:53   11:45   Simple Task Z      Less Important Project    52m
+11:45   12:34   Boring Task XY     Internal Project C        49m
 ```
 
 After her lunch break Alice wants to continue work on _More Urgent Task Y_. Instead of typing the task description and the project name again, she asks Bartib for a list of all the tasks she has recently worked on:
@@ -96,11 +101,11 @@ After her lunch break Alice wants to continue work on _More Urgent Task Y_. Inst
 ```console
 alice@work: ~ $ bartib last
 
- #  Description        Project                
-[3] More Urgent Task Y Just Another Project B 
-[2] Urgent Task X      Important Project      
-[1] Simple Task Z      Less Important Project 
-[0] Boring Task XY     Internal Project C 
+ #  Description        Project
+[3] More Urgent Task Y Just Another Project B
+[2] Urgent Task X      Important Project
+[1] Simple Task Z      Less Important Project
+[0] Boring Task XY     Internal Project C
 ```
 
 And she instructs Bartib to continue task #3:

@@ -69,19 +69,22 @@ pub fn sanity_check(file_name: &str) -> Result<()> {
     lines_with_activities.sort_unstable_by_key(|(_, activity)| activity.start);
 
     let mut has_finding: bool = false;
-    let mut last_end: Option<NaiveDateTime> = None;
+    let mut last_end: Option<(NaiveDateTime, Activity, Option<usize>)> = None;
 
     for (line_number, activity) in lines_with_activities {
-        has_finding = !check_sanity(last_end, &activity, line_number) || has_finding;
+        has_finding = !check_sanity(
+            last_end.as_ref().map(|(e, a, ln)| (*e, a, *ln)),
+            &activity,
+            line_number,
+        ) || has_finding;
 
-        if let Some(e) = last_end {
-            if let Some(this_end) = activity.end {
-                if this_end > e {
-                    last_end = Some(this_end);
-                }
-            }
-        } else {
-            last_end = activity.end;
+        let should_update = match (activity.end, &last_end) {
+            (Some(te), Some((e, _, _))) => te > *e,
+            (Some(_), None) => true,
+            (None, _) => false,
+        };
+        if should_update {
+            last_end = activity.end.map(|te| (te, activity, line_number));
         }
     }
 
@@ -93,25 +96,28 @@ pub fn sanity_check(file_name: &str) -> Result<()> {
 }
 
 fn check_sanity(
-    last_end: Option<NaiveDateTime>,
+    last_end: Option<(NaiveDateTime, &Activity, Option<usize>)>,
     activity: &Activity,
     line_number: Option<usize>,
 ) -> bool {
     let mut sane = true;
     if activity.get_duration().num_milliseconds() < 0 {
         println!("Activity has negative duration");
+        print_activity_with_line(activity, line_number.unwrap_or(0));
+        println!();
         sane = false;
     }
 
-    if let Some(e) = last_end {
+    if let Some((e, prev_activity, prev_line)) = last_end {
         if e > activity.start {
             println!("Activity started before another activity ended");
+            print!("  Previously: ");
+            print_activity_with_line(prev_activity, prev_line.unwrap_or(0));
+            print!("  This:       ");
+            print_activity_with_line(activity, line_number.unwrap_or(0));
+            println!();
             sane = false;
         }
-    }
-
-    if !sane {
-        print_activity_with_line(activity, line_number.unwrap_or(0));
     }
 
     sane
@@ -119,7 +125,7 @@ fn check_sanity(
 
 fn print_activity_with_line(activity: &Activity, line_number: usize) {
     println!(
-        "{} (Started: {}, Ended: {}, Line: {})\n",
+        "{} (Started: {}, Ended: {}, Line: {})",
         activity.description,
         activity.start.format(conf::FORMAT_DATETIME),
         activity.end.map_or_else(
